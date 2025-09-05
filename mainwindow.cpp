@@ -32,6 +32,7 @@
 #include <QFileDialog>
 #include <QVBoxLayout>
 #include <QTextTableCell>
+#include <QTime>  // Add this to fix the incomplete type error
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -52,8 +53,55 @@ MainWindow::MainWindow(QWidget *parent)
     ui->Radio_ChartNom->setChecked(true);
     connect(ui->Radio_ChartNom, &QRadioButton::toggled, this, &MainWindow::on_radioButton_chart_order_toggled);
     connect(ui->Radio_ChartPayment, &QRadioButton::toggled, this, &MainWindow::on_radioButton_chart_order_toggled);
+
+    int ret=A.connect_arduino(); // lancer la connexion à arduino
+    switch(ret){
+    case(0):qDebug()<< "arduino is available and connected to : "<< A.getarduino_port_name();
+        break;
+    case(1):qDebug() << "arduino is available but not connected to :" <<A.getarduino_port_name();
+        break;
+    case(-1):qDebug() << "arduino is not available";
+    }
+    QObject::connect(A.getserial(),SIGNAL(readyRead()),this,SLOT(update_label())); // permet de lancer
+    //le slot update_label suite à la reception du signal readyRead (reception des données).
 }
 
+void MainWindow::update_label()
+{
+    data=A.read_from_arduino();
+    //qDebug() << "arduino is available but not connected to :" << data;
+
+    static QByteArray inputBytes;
+
+    // Process each byte of the received data
+    for (int i = 0; i < data.size(); ++i) {
+        // Check if the current byte is a digit (ASCII values for digits are from '0' to '9')
+        if (data[i] >= '0' && data[i] <= '9') {
+            inputBytes.append(data[i]);
+
+            // If we have received 4 digits, print them and reset the input buffer
+            if (inputBytes.size() == 4) {
+                // qDebug() << "Received 4 digits:" << inputBytes;
+                // Convert QByteArray to QString
+                QString inputStr = QString::fromUtf8(inputBytes);
+
+                // Convert QString to int
+                bool ok;
+                int inputInt = inputStr.toInt(&ok);
+
+                if (ok) {
+                    receivedCode = inputInt;  // Store the received code from Arduino
+                    qDebug() << "Received 4 digits as integer:" << inputInt;
+                } else {
+                    qDebug() << "Failed to convert to int";
+                }
+                // Reset the input buffer for the next sequence
+                inputBytes.clear();
+            }
+        }
+    }
+
+}
 
 void MainWindow::on_radioButton_chart_order_toggled()
 {
@@ -102,9 +150,9 @@ void MainWindow::on_radioButton_toggled(bool checked)
         QSqlQueryModel *filteredModel = C.filter(filterBy, sortOrder);
 
         // Set the model to display data in tableView
-        ui->tableView->reset();
-        ui->tableView->setModel(filteredModel);
-        ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tableView_commande->reset();
+        ui->tableView_commande->setModel(filteredModel);
+        ui->tableView_commande->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     }
 }
 // filtre
@@ -139,9 +187,9 @@ void MainWindow::on_radioButton_order_toggled(bool checked)
         QSqlQueryModel *filteredModel = C.filter(filterBy, sortOrder);
 
         // Set the model to display data in tableView
-        ui->tableView->reset();
-        ui->tableView->setModel(filteredModel);
-        ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tableView_commande->reset();
+        ui->tableView_commande->setModel(filteredModel);
+        ui->tableView_commande->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     }
 }
 
@@ -150,31 +198,76 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::on_supprimer_clicked()
+void MainWindow::on_supprimer_commande_clicked()
 {
-    int id = ui->lineEdit_id_2->text().toInt(); // Supposons que vous avez un champ pour saisir l'ID
-    // Créer une instance de la classe Commande (l'objet peut être utilisé pour d'autres méthodes, mais ici c'est pour accéder à supprimer)
-    C.setId(id);
-    // Appeler la méthode supprimer() de l'objet Commande
-    bool test = C.supprimer(id);
-    // Vérifier si la suppression a réussi
-    if (test) {
-        QMessageBox::information(this, "Succès", "Commande supprimée avec succès.");
-    } else {
-        QMessageBox::critical(this, "Erreur", "Échec de la suppression de la commande.");
-    }
-    ClearLinesView();
-    loadCommandes();
+
+        // Step 1: Show a dialog or some indication that we're waiting for the Arduino input
+        QMessageBox::information(this, "Waiting for Code", "Please enter the 4-digit code from Arduino.");
+
+        // Step 2: Wait for the Arduino to send the correct 4-digit code
+        int timeout = 10000;  // Timeout in milliseconds (e.g., 10 seconds)
+        QTime waitTime = QTime::currentTime().addMSecs(timeout);  // Time when we stop waiting
+
+        while (QTime::currentTime() < waitTime) {
+            // Check if the 4-digit code from Arduino has been received
+            if (receivedCode != 0) {
+                break;  // Exit the loop if we received the code
+            }
+            QApplication::processEvents();  // Allow UI updates and keep the event loop running
+        }
+
+        // Step 3: If the code is not received within the timeout, show an error
+        if (receivedCode == 0) {
+            QMessageBox::critical(this, "Error", "Failed to receive the access code from Arduino. Timeout.");
+            return;  // Exit the function if the code was not received
+        }
+
+        // Step 4: Check if the received code matches the expected one
+        int expectedCode = 4545;  // This is your expected code (it can be a predefined value or a configurable one)
+
+        if (receivedCode == expectedCode) {
+            // Step 5: If the code matches, proceed with deleting the payment
+            int id = ui->lineEdit_id_commande->text().toInt();  // Retrieve the ID from the input field
+
+            C.setId(id);  // Set the ID in the Commande object
+
+            bool test = C.supprimer(id);  // Call the supprimer() method to delete the payment
+            if (test) {
+                QMessageBox::information(this, "Success", "Payment deleted successfully.");
+                ClearLinesView();
+                loadCommandes();
+                receivedCode = 0;
+            } else {
+                QMessageBox::critical(this, "Error", "Failed to delete the payment.");
+            }
+        } else {
+            // If the code doesn't match, show an error message
+            QMessageBox::critical(this, "Access Denied", "Incorrect access code. You do not have permission to delete.");
+        }
+
+    // int id = ui->lineEdit_id_2->text().toInt(); // Supposons que vous avez un champ pour saisir l'ID
+    // // Créer une instance de la classe Commande (l'objet peut être utilisé pour d'autres méthodes, mais ici c'est pour accéder à supprimer)
+    // C.setId(id);
+    // // Appeler la méthode supprimer() de l'objet Commande
+    // bool test = C.supprimer(id);
+    // // Vérifier si la suppression a réussi
+    // if (test) {
+    //     QMessageBox::information(this, "Succès", "Commande supprimée avec succès.");
+    // } else {
+    //     QMessageBox::critical(this, "Erreur", "Échec de la suppression de la commande.");
+    // }
+    // ClearLinesView();
+    // loadCommandes();
 }
 
 
-void MainWindow::on_Ajouter_2_clicked()
+void MainWindow::on_Ajouter_Commande_clicked()
 {
     //    int id = ui->lineEdit_id->text().toInt();
-    QString nom = ui->lineEdit_nom_2->text();
-    QString quantite = ui->lineEdit_quantite_2->text();
-    QString prix = ui->lineEdit_prix_2->text();
-    QString payment = ui->lineEdit_payment_2->text();
+    QString nom = ui->lineEdit_nom_commande->text();
+    QString quantite = ui->lineEdit_quantite_commande->text();
+    QString prix = ui->lineEdit_prix_commande->text();
+    QString payment = ui->lineEdit_payment_commande->text();
     int quantite_ToInt = quantite.toInt();
     double prix_ToDouble = prix.toDouble();
     C.setPrix(prix_ToDouble);
@@ -199,19 +292,19 @@ void MainWindow::loadCommandes()
     model->setQuery("SELECT * From COMMANDES");
 
     // Set the model to display data in tableView
-    ui->tableView->reset();
-    ui->tableView->setModel(model);
-    ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableView_commande->reset();
+    ui->tableView_commande->setModel(model);
+    ui->tableView_commande->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
-void MainWindow::on_tableView_doubleClicked(const QModelIndex &index)
+void MainWindow::on_tableView_commande_doubleClicked(const QModelIndex &index)
 {
     ClearLinesView();
     // Get the row number of the clicked cell
     int row = index.row();
 
     // Get the model associated with the table view
-    QAbstractItemModel *model = ui->tableView->model();
+    QAbstractItemModel *model = ui->tableView_commande->model();
 
     // Extract data from each column in the selected row
     QModelIndex idIndex = model->index(row, 0); // Assuming 'id' is in the first column (index 0)
@@ -235,29 +328,29 @@ void MainWindow::on_tableView_doubleClicked(const QModelIndex &index)
     qDebug() << "payment:" << payment;
 
     // Populate the QLineEdits with the extracted data
-    ui->lineEdit_id_2->setText(QString::number(id)); // Set 'id' to the corresponding line edit
-    ui->lineEdit_nom_2->setText(nom); // Set 'nom' to the corresponding line edit
-    ui->lineEdit_quantite_2->setText(QString::number(quantite)); // Set 'quantite' to the corresponding line edit
-    ui->lineEdit_prix_2->setText(QString::number(prix, 'f', 2)); // Set 'prix' to the corresponding line edit, format as a float (2 decimals)
-    ui->lineEdit_payment_2->setText(payment); // Set 'payment' to the corresponding line edit
-    ui->lineEdit_id_2->setDisabled(true);
+    ui->lineEdit_id_commande->setText(QString::number(id)); // Set 'id' to the corresponding line edit
+    ui->lineEdit_nom_commande->setText(nom); // Set 'nom' to the corresponding line edit
+    ui->lineEdit_quantite_commande->setText(QString::number(quantite)); // Set 'quantite' to the corresponding line edit
+    ui->lineEdit_prix_commande->setText(QString::number(prix, 'f', 2)); // Set 'prix' to the corresponding line edit, format as a float (2 decimals)
+    ui->lineEdit_payment_commande->setText(payment); // Set 'payment' to the corresponding line edit
+    ui->lineEdit_id_commande->setDisabled(true);
 }
 
 void MainWindow::ClearLinesView(){
-    ui->lineEdit_id_2->clear();
-    ui->lineEdit_nom_2->clear();
-    ui->lineEdit_quantite_2->clear();
-    ui->lineEdit_prix_2->clear();
-    ui->lineEdit_payment_2->clear();
+    ui->lineEdit_id_commande->clear();
+    ui->lineEdit_nom_commande->clear();
+    ui->lineEdit_quantite_commande->clear();
+    ui->lineEdit_prix_commande->clear();
+    ui->lineEdit_payment_commande->clear();
 }
 
-void MainWindow::on_mettre_a_jour_clicked()
+void MainWindow::on_mettre_a_jour_commande_clicked()
 {
-    int id = ui->lineEdit_id_2->text().toInt();
-    QString nom = ui->lineEdit_nom_2->text();
-    QString quantite = ui->lineEdit_quantite_2->text();
-    QString prix = ui->lineEdit_prix_2->text();
-    QString payment = ui->lineEdit_payment_2->text();
+    int id = ui->lineEdit_id_commande->text().toInt();
+    QString nom = ui->lineEdit_nom_commande->text();
+    QString quantite = ui->lineEdit_quantite_commande->text();
+    QString prix = ui->lineEdit_prix_commande->text();
+    QString payment = ui->lineEdit_payment_commande->text();
     int quantite_ToInt = quantite.toInt();
     double prix_ToDouble = prix.toDouble();
     C.setPrix(prix_ToDouble);
@@ -273,7 +366,7 @@ void MainWindow::on_mettre_a_jour_clicked()
     }
     ClearLinesView();
     loadCommandes();
-    ui->lineEdit_id_2->setDisabled(false);
+    ui->lineEdit_id_commande->setDisabled(false);
 }
 
 
@@ -295,9 +388,9 @@ void MainWindow::on_Search_LineEdit_textChanged(const QString &arg1)
 
 
     // Set the model to display data in tableView
-    ui->tableView->reset();
-    ui->tableView->setModel(model);
-    ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableView_commande->reset();
+    ui->tableView_commande->setModel(model);
+    ui->tableView_commande->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
 }
 
@@ -344,7 +437,7 @@ void MainWindow::on_pushButton_5_clicked()
     ui->stackedWidget->setCurrentIndex(1);
 }
 
-void MainWindow::on_page2a1_clicked()
+void MainWindow::on_pushButton_stat_commande_clicked()
 {
     ui->stackedWidget->setCurrentIndex(0);
 }
@@ -386,7 +479,7 @@ void MainWindow::updateChart(QMapIterator<QString, double> i)
 }
 
 
-void MainWindow::on_pushButton_4_clicked()
+void MainWindow::on_pushButton_pdf_commande_clicked()
 {
     // Ask the user for the file path to save the PDF
     QString filePath = QFileDialog::getSaveFileName(nullptr, "Save as PDF", "", "PDF Files (*.pdf)");
@@ -411,14 +504,14 @@ void MainWindow::on_pushButton_4_clicked()
     painter.setFont(QFont("Arial", 10));
 
     // Get the model from the TableView
-    QAbstractItemModel *model = ui->tableView->model();
+    QAbstractItemModel *model = ui->tableView_commande->model();
     int rowCount = model->rowCount();
     int columnCount = model->columnCount();
 
     // Define column widths
     QVector<int> columnWidths;
     for (int col = 0; col < columnCount; ++col) {
-        columnWidths.append(ui->tableView->columnWidth(col));
+        columnWidths.append(ui->tableView_commande->columnWidth(col));
     }
 
     // Starting Y position for drawing
@@ -459,4 +552,5 @@ void MainWindow::on_pushButton_4_clicked()
     qDebug() << "Exported to PDF successfully!";
 
 }
+
 

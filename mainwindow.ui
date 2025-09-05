@@ -26,8 +26,8 @@
     <property name="currentIndex">
      <number>0</number>
     </property>
-    <widget class="QWidget" name="page">
-     <widget class="QTextEdit" name="textEdit">
+    <widget class="QWidget" name="Commande_page">
+     <widget class="QTextEdit" name="textEdit_commande">
       <property name="geometry">
        <rect>
         <x>750</x>
@@ -55,7 +55,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
 &lt;p align=&quot;center&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;gestion des commandes&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
       </property>
      </widget>
-     <widget class="QTableView" name="tableView">
+     <widget class="QTableView" name="tableView_commande">
       <property name="geometry">
        <rect>
         <x>750</x>
@@ -65,7 +65,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </rect>
       </property>
      </widget>
-     <widget class="QLabel" name="label_14">
+     <widget class="QLabel" name="titile_commande">
       <property name="geometry">
        <rect>
         <x>470</x>
@@ -83,7 +83,7 @@ font: 700 16pt &quot;Segoe UI&quot;;</string>
        <string>        Gestion des Commandes </string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_5">
+     <widget class="QPushButton" name="pushButton_stat_commande">
       <property name="geometry">
        <rect>
         <x>230</x>
@@ -102,7 +102,7 @@ color: rgb(0, 0, 0);
        <string>Statistique</string>
       </property>
      </widget>
-     <widget class="QGroupBox" name="groupBox">
+     <widget class="QGroupBox" name="groupBox_commande">
       <property name="geometry">
        <rect>
         <x>220</x>
@@ -120,7 +120,7 @@ border-radius:20%;</string>
       <property name="title">
        <string>Commande</string>
       </property>
-      <widget class="QLabel" name="label_2">
+      <widget class="QLabel" name="idproduit_commande">
        <property name="geometry">
         <rect>
          <x>30</x>
@@ -136,7 +136,7 @@ border-radius:20%;</string>
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;idproduit :&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
-      <widget class="QLabel" name="label_5">
+      <widget class="QLabel" name="nomproduit_commande">
        <property name="geometry">
         <rect>
          <x>30</x>
@@ -152,7 +152,7 @@ border-radius:20%;</string>
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;Nomproduit :&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
-      <widget class="QLabel" name="label_8">
+      <widget class="QLabel" name="prix_commande">
        <property name="geometry">
         <rect>
          <x>40</x>
@@ -168,7 +168,7 @@ border-radius:20%;</string>
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;Prix :&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
-      <widget class="QLabel" name="label_9">
+      <widget class="QLabel" name="quantite_commande">
        <property name="geometry">
         <rect>
          <x>30</x>
@@ -184,7 +184,7 @@ border-radius:20%;</string>
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;Quantitè :&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
-      <widget class="QLineEdit" name="lineEdit_id_2">
+      <widget class="QLineEdit" name="lineEdit_id_commande">
        <property name="geometry">
         <rect>
          <x>250</x>
@@ -206,7 +206,7 @@ border-radius:20%;</string>
  border-radius:10%;</string>
        </property>
       </widget>
-      <widget class="QLineEdit" name="lineEdit_nom_2">
+      <widget class="QLineEdit" name="lineEdit_nom_commande">
        <property name="geometry">
         <rect>
          <x>250</x>
@@ -227,7 +227,7 @@ border-radius:20%;</string>
         <string notr="true"> border-radius:10%;background-color: rgb(255, 255, 255);</string>
        </property>
       </widget>
-      <widget class="QLineEdit" name="lineEdit_prix_2">
+      <widget class="QLineEdit" name="lineEdit_prix_commande">
        <property name="geometry">
         <rect>
          <x>250</x>
@@ -254,7 +254,7 @@ border-radius:20%;</string>
         <string notr="true"/>
        </property>
       </widget>
-      <widget class="QLineEdit" name="lineEdit_quantite_2">
+      <widget class="QLineEdit" name="lineEdit_quantite_commande">
        <property name="geometry">
         <rect>
          <x>250</x>
@@ -275,7 +275,7 @@ border-radius:20%;</string>
         <string notr="true"> border-radius:10%;background-color: rgb(255, 255, 255);</string>
        </property>
       </widget>
-      <widget class="QLabel" name="label_10">
+      <widget class="QLabel" name="Pyamen_label_commande">
        <property name="geometry">
         <rect>
          <x>30</x>
@@ -291,7 +291,7 @@ border-radius:20%;</string>
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt; font-weight:700;&quot;&gt;Payment :&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
-      <widget class="QLineEdit" name="lineEdit_payment_2">
+      <widget class="QLineEdit" name="lineEdit_payment_commande">
        <property name="geometry">
         <rect>
          <x>250</x>
@@ -312,7 +312,7 @@ border-radius:20%;</string>
         <string notr="true"> border-radius:10%;background-color: rgb(255, 255, 255);</string>
        </property>
       </widget>
-      <widget class="QPushButton" name="Ajouter_2">
+      <widget class="QPushButton" name="Ajouter_Commande">
        <property name="geometry">
         <rect>
          <x>270</x>
@@ -334,7 +334,7 @@ color: rgb(0, 0, 0);
         <string>Ajouter</string>
        </property>
       </widget>
-      <widget class="QPushButton" name="mettre_a_jour">
+      <widget class="QPushButton" name="mettre_a_jour_commande">
        <property name="geometry">
         <rect>
          <x>40</x>
@@ -357,7 +357,7 @@ color: rgb(0, 0, 0);</string>
        </property>
       </widget>
      </widget>
-     <widget class="QPushButton" name="pushButton_4">
+     <widget class="QPushButton" name="pushButton_pdf_commande">
       <property name="geometry">
        <rect>
         <x>260</x>
@@ -378,7 +378,7 @@ color: rgb(0, 0, 0);</string>
        <string>Exporter pdf</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="supprimer">
+     <widget class="QPushButton" name="supprimer_commande">
       <property name="geometry">
        <rect>
         <x>490</x>
@@ -399,7 +399,7 @@ color: rgb(0, 0, 0);</string>
        <string>Supprimer</string>
       </property>
      </widget>
-     <widget class="QGroupBox" name="groupBox_2">
+     <widget class="QGroupBox" name="groupBox_commande_search">
       <property name="geometry">
        <rect>
         <x>760</x>
@@ -461,7 +461,7 @@ color: rgb(0, 0, 0);</string>
        </property>
       </widget>
      </widget>
-     <widget class="QGroupBox" name="groupBox_3">
+     <widget class="QGroupBox" name="groupBox_commande_filter">
       <property name="geometry">
        <rect>
         <x>1000</x>
@@ -513,28 +513,7 @@ color: rgb(0, 0, 0);</string>
        </property>
       </widget>
      </widget>
-     <widget class="QListView" name="listView">
-      <property name="geometry">
-       <rect>
-        <x>10</x>
-        <y>150</y>
-        <width>191</width>
-        <height>491</height>
-       </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">background-color: rgb(13, 33, 79); border-radius:20%;
-background-color: rgb(226, 226, 226);
-</string>
-      </property>
-      <property name="frameShape">
-       <enum>QFrame::Shape::StyledPanel</enum>
-      </property>
-      <property name="frameShadow">
-       <enum>QFrame::Shadow::Sunken</enum>
-      </property>
-     </widget>
-     <widget class="QGroupBox" name="groupBox_4">
+     <widget class="QGroupBox" name="groupBox_commande_filter_2">
       <property name="geometry">
        <rect>
         <x>1000</x>
@@ -587,7 +566,7 @@ background-color: rgb(226, 226, 226);
       </widget>
      </widget>
     </widget>
-    <widget class="QWidget" name="page_2">
+    <widget class="QWidget" name="Commande_Stat_page">
      <widget class="QFrame" name="ChartFrame">
       <property name="geometry">
        <rect>
@@ -611,7 +590,7 @@ background-color: rgb(226, 226, 226);
        <string>&lt; Avant</string>
       </property>
      </widget>
-     <widget class="QGroupBox" name="groupBox_5">
+     <widget class="QGroupBox" name="groupBox_stat_filter">
       <property name="geometry">
        <rect>
         <x>440</x>
@@ -651,7 +630,7 @@ background-color: rgb(226, 226, 226);
       </widget>
      </widget>
      <zorder>page2a1</zorder>
-     <zorder>groupBox_5</zorder>
+     <zorder>groupBox_stat_filter</zorder>
      <zorder>ChartFrame</zorder>
     </widget>
    </widget>

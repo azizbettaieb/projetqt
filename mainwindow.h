@@ -2,10 +2,10 @@
 #define MAINWINDOW_H
 
 #include "commande.h"
-
 #include <QMainWindow>
 #include <qbuttongroup.h>
 #include <qradiobutton.h>
+#include "arduino.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -28,14 +28,8 @@ public:
     void updateChart(QMapIterator<QString, double> i);
     void exportListViewToPDF();
 private slots:
-    void on_Ajouter_2_clicked();
     void loadCommandes();
-    void on_supprimer_clicked();
     void ClearLinesView();
-
-    void on_tableView_doubleClicked(const QModelIndex &index);
-
-    void on_mettre_a_jour_clicked();
 
     void on_Search_LineEdit_textChanged(const QString &arg1);
 
@@ -43,13 +37,26 @@ private slots:
 
     void on_pushButton_5_clicked();
 
-    void on_page2a1_clicked();
+    void update_label();
 
-    void on_pushButton_4_clicked();
+    void on_Ajouter_Commande_clicked();
+
+    void on_mettre_a_jour_commande_clicked();
+
+    void on_supprimer_commande_clicked();
+
+    void on_pushButton_stat_commande_clicked();
+
+    void on_pushButton_pdf_commande_clicked();
+
+    void on_tableView_commande_doubleClicked(const QModelIndex &index);
 
 private:
     Ui::MainWindow *ui;
     Commande C;
     QButtonGroup* buttonGroup = new QButtonGroup(this);
+    QByteArray data; // variable contenant les données reçues
+    Arduino A; // objet temporaire
+    int receivedCode;
 };
 #endif // MAINWINDOW_H
